@@ -1,0 +1,40 @@
+name: Notify CAU Archive Update
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '.github/**'
+
+jobs:
+  send-update-push:
+    runs-on: ubuntu-latest
+    # 커밋 메시지에 [skip push]가 들어 있으면 알림을 건너뜁니다.
+    if: "!contains(github.event.head_commit.message, '[skip push]')"
+    steps:
+      - name: Send Web Push via Supabase Edge Function
+        env:
+          PUSH_WEBHOOK_SECRET: ${{ secrets.PUSH_WEBHOOK_SECRET }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          FIRST_LINE=$(printf '%s' "$COMMIT_MSG" | head -n 1)
+          case "$FIRST_LINE" in
+            ""|"Add files via upload"|"Update "*|"Create "*)
+              BODY="새로운 자료와 기능이 반영되었습니다. 앱을 새로고침해 확인해 보세요."
+              ;;
+            *)
+              BODY="$FIRST_LINE"
+              ;;
+          esac
+
+          PAYLOAD=$(jq -n \
+            --arg title "📢 CAU Archive가 업데이트되었습니다" \
+            --arg body "$BODY" \
+            --arg tag "cau-gh-update-${GITHUB_RUN_ID}" \
+            '{title: $title, body: $body, tag: $tag, action: "updates", url: "./index.html?open=updates"}')
+
+          curl --fail-with-body -X POST \
+            "https://rxfzprbsoykknrnstjve.supabase.co/functions/v1/clever-responder" \
+            -H "Content-Type: application/json" \
+            -H "x-webhook-secret: ${PUSH_WEBHOOK_SECRET}" \
+            -d "$PAYLOAD"
