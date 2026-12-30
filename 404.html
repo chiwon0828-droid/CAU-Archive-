@@ -7403,7 +7403,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isHttp) {
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+          navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" }).then((reg) => { reg.update().catch(() => {}); }).catch(() => {});
         });
       }
     } else {
@@ -9586,7 +9586,7 @@ function initLiveChat() {
       title: title || "CAU Archive 알림",
       body: body || "",
       icon: "./icon-192.png",
-      badge: "./badge-96.png",
+      badge: "./badge-cau-v2.png",
       tag: tag || "cau-archive-notif",
       renotify: true,
       data: { action: action || "updates", url: "./index.html" }
