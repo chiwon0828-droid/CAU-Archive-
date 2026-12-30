@@ -7611,6 +7611,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (window.syncGlassSliders) requestAnimationFrame(() => window.syncGlassSliders(false));
     };
     const openNotice = (tab = "schedule") => { switchNoticeTab(tab); noticeBack?.classList.remove("hidden"); };
+    window.openNoticeModal = openNotice;
     const closeNotice = () => noticeBack?.classList.add("hidden");
     window.closeNoticeSheet = closeNotice;
     document.getElementById("btn-open-notice")?.addEventListener("click", () => openNotice("schedule"));
@@ -9649,7 +9650,7 @@ function initLiveChat() {
       badge: "./badge-cau-v2.png",
       tag: tag || "cau-archive-notif",
       renotify: true,
-      data: { action: action || "updates", url: "./index.html" }
+      data: { action: action || "updates", url: "./" }
     };
     try {
       if ("serviceWorker" in navigator) {
@@ -9686,7 +9687,7 @@ function initLiveChat() {
       else document.getElementById("btn-live-chat-fab")?.click();
     } else if (action === "updates") {
       if (typeof openNoticeModal === "function") openNoticeModal("updates");
-      else document.getElementById("btn-notice")?.click();
+      else document.getElementById("btn-open-notice")?.click();
     }
   }
 

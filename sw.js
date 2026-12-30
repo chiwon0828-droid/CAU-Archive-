@@ -1,6 +1,11 @@
-const CACHE_NAME = "cau-archive-med-pwa-v10";
+const CACHE_NAME = "cau-archive-med-pwa-v11";
 const PRECACHE_URLS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./badge-cau-v2.png"];
 const VAPID_PUBLIC_KEY = "BNc-IEv68cwSEp0h4_UMwR4i0-DMg4-gxU6KLrM5_80t05fPdgECRR_hdD0LcBZap3NObZ8hhESvCf_MCSuLmto";
+
+function buildScopeUrl(action) {
+  const act = action || "updates";
+  return new URL(`?open=${encodeURIComponent(act)}`, self.registration.scope).href;
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -42,8 +47,7 @@ self.addEventListener("push", (event) => {
     title: "CAU Archive 새 알림",
     body: "새로운 실명 채팅 또는 공지가 도착했습니다.",
     tag: "cau-archive-push",
-    action: "chat",
-    url: "./index.html?open=chat"
+    action: "updates"
   };
   if (event.data) {
     try {
@@ -56,13 +60,13 @@ self.addEventListener("push", (event) => {
       } catch (_) {}
     }
   }
-  const targetAction = data.action || "chat";
-  const targetUrl = data.url || (`./index.html?open=${encodeURIComponent(targetAction)}`);
+  const targetAction = data.action || "updates";
+  const targetUrl = buildScopeUrl(targetAction);
 
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
       const hasFocusedClient = clientList.some(
-        (c) => c.focused && c.url && c.url.startsWith(self.location.origin)
+        (c) => c.focused && c.url && c.url.startsWith(self.registration.scope)
       );
       if (hasFocusedClient && targetAction === "chat") return;
 
@@ -83,15 +87,17 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const payload = (event.notification && event.notification.data) || {};
   const action = payload.action || "updates";
-  const openUrl = payload.url || (`./index.html?open=${encodeURIComponent(action)}`);
+  const openUrl = buildScopeUrl(action);
 
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if (client.url && client.url.startsWith(self.location.origin) && "focus" in client) {
-          client.postMessage({ type: "CAU_NOTIF_CLICK", action });
-          return client.focus();
-        }
+      const scopeClients = clientList.filter(
+        (c) => c.url && c.url.startsWith(self.registration.scope) && "focus" in c
+      );
+      if (scopeClients.length > 0) {
+        const target = scopeClients[0];
+        target.postMessage({ type: "CAU_NOTIF_CLICK", action });
+        return target.focus();
       }
       if (self.clients.openWindow) {
         return self.clients.openWindow(openUrl);
