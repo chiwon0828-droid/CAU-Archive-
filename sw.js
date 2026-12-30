@@ -1,6 +1,6 @@
-const CACHE_NAME = "cau-archive-med-pwa-v4";
+const CACHE_NAME = "cau-archive-med-pwa-v5";
 const PRECACHE_URLS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
-const VAPID_PUBLIC_KEY = "BHY1WaOIrpbhIxI9l0kOAzJ_hbjwMRa-sSSKoLnv4gwCoWq9aZBJ-2Kogu943226ZtPFXeJlVWES21qmEEiUa5s";
+const VAPID_PUBLIC_KEY = "BNc-IEv68cwSEp0h4_UMwR4i0-DMg4-gxU6KLrM5_80t05fPdgECRR_hdD0LcBZap3NObZ8hhESvCf_MCSuLmto";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -60,14 +60,21 @@ self.addEventListener("push", (event) => {
   const targetUrl = data.url || (`./index.html?open=${encodeURIComponent(targetAction)}`);
 
   event.waitUntil(
-    self.registration.showNotification(data.title || "CAU Archive 알림", {
-      body: data.body || "",
-      icon: "./icon-192.png",
-      badge: "./icon-192.png",
-      tag: data.tag || "cau-archive-push",
-      renotify: true,
-      vibrate: [180, 80, 180],
-      data: { action: targetAction, url: targetUrl }
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      const hasFocusedClient = clientList.some(
+        (c) => c.focused && c.url && c.url.startsWith(self.location.origin)
+      );
+      if (hasFocusedClient && targetAction === "chat") return;
+
+      return self.registration.showNotification(data.title || "CAU Archive 알림", {
+        body: data.body || "",
+        icon: "./icon-192.png",
+        badge: "./icon-192.png",
+        tag: data.tag || "cau-archive-push",
+        renotify: true,
+        vibrate: [180, 80, 180],
+        data: { action: targetAction, url: targetUrl }
+      });
     })
   );
 });
