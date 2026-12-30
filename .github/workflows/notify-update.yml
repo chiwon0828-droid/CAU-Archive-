@@ -28,7 +28,7 @@ jobs:
           esac
 
           PAYLOAD=$(jq -n \
-            --arg title "📢 CAU Archive가 업데이트되었습니다" \
+            --arg title " CAU Archive가 업데이트되었습니다" \
             --arg body "$BODY" \
             --arg tag "cau-gh-update-${GITHUB_RUN_ID}" \
             '{title: $title, body: $body, tag: $tag, action: "updates", url: "./index.html?open=updates"}')
