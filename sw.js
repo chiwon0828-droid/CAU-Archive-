@@ -1,5 +1,5 @@
-const CACHE_NAME = "cau-archive-med-pwa-v5";
-const PRECACHE_URLS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const CACHE_NAME = "cau-archive-med-pwa-v6";
+const PRECACHE_URLS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./badge-96.png"];
 const VAPID_PUBLIC_KEY = "BNc-IEv68cwSEp0h4_UMwR4i0-DMg4-gxU6KLrM5_80t05fPdgECRR_hdD0LcBZap3NObZ8hhESvCf_MCSuLmto";
 
 self.addEventListener("install", (event) => {
@@ -69,7 +69,7 @@ self.addEventListener("push", (event) => {
       return self.registration.showNotification(data.title || "CAU Archive 알림", {
         body: data.body || "",
         icon: "./icon-192.png",
-        badge: "./icon-192.png",
+        badge: "./badge-96.png",
         tag: data.tag || "cau-archive-push",
         renotify: true,
         vibrate: [180, 80, 180],
